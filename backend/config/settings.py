@@ -1,6 +1,7 @@
 """Configuracion minima de Django para AulaBoard."""
 
 import os
+from datetime import timedelta
 from pathlib import Path
 
 # Directorio raíz del proyecto, usado para construir rutas internas.
@@ -30,6 +31,12 @@ INSTALLED_APPS = [
     "django.contrib.messages",
     "django.contrib.staticfiles",
     "corsheaders",
+    # Django Rest Framework, autenticación JWT y documentación OpenAPI.
+    "rest_framework",
+    "drf_spectacular",
+    # Aplicaciones del dominio académico y de anuncios.
+    "academico",
+    "anuncios",
     "usuarios",
 ]
 
@@ -124,3 +131,52 @@ CORS_ALLOWED_ORIGINS = [
 ]
 
 CSRF_TRUSTED_ORIGINS = CORS_ALLOWED_ORIGINS
+
+# Configuración de Django Rest Framework.
+# Por defecto toda la API exige autenticación; los endpoints públicos
+# (registro e inicio de sesión) lo indican explícitamente en su vista.
+REST_FRAMEWORK = {
+    "DEFAULT_AUTHENTICATION_CLASSES": (
+        "rest_framework_simplejwt.authentication.JWTAuthentication",
+    ),
+    "DEFAULT_PERMISSION_CLASSES": (
+        "rest_framework.permissions.IsAuthenticated",
+    ),
+    # Genera el esquema OpenAPI que alimenta Swagger UI.
+    "DEFAULT_SCHEMA_CLASS": "drf_spectacular.openapi.AutoSchema",
+    # Respuestas paginadas para no devolver listados completos de golpe.
+    "DEFAULT_PAGINATION_CLASS": "rest_framework.pagination.PageNumberPagination",
+    "PAGE_SIZE": 20,
+    # Límite básico de peticiones por usuario y por visitante anónimo.
+    "DEFAULT_THROTTLE_CLASSES": (
+        "rest_framework.throttling.UserRateThrottle",
+        "rest_framework.throttling.AnonRateThrottle",
+    ),
+    "DEFAULT_THROTTLE_RATES": {
+        "user": "2000/day",
+        "anon": "200/day",
+    },
+}
+
+# Metadatos y comportamiento de la documentación OpenAPI.
+SPECTACULAR_SETTINGS = {
+    "TITLE": "AulaBoard API",
+    "DESCRIPTION": (
+        "API REST de AulaBoard para autenticación JWT, estructura académica "
+        "y anuncios. Los endpoints protegidos requieren el encabezado "
+        "`Authorization: Bearer <access>`."
+    ),
+    "VERSION": "1.0.0",
+    "SERVE_INCLUDE_SCHEMA": False,
+    "COMPONENT_SPLIT_REQUEST": True,
+    "SWAGGER_UI_SETTINGS": {
+        "persistAuthorization": True,
+    },
+}
+
+# Vigencia de los tokens JWT emitidos para el frontend Vite.
+SIMPLE_JWT = {
+    "ACCESS_TOKEN_LIFETIME": timedelta(hours=1),
+    "REFRESH_TOKEN_LIFETIME": timedelta(days=7),
+    "AUTH_HEADER_TYPES": ("Bearer",),
+}

@@ -20,7 +20,7 @@ services:
     mem_limit: 512m # Limite de memoria por restricciones del hardware de desarrollo
     restart: unless-stopped
 
-  # Frontend Vite (plantilla vanilla)
+  # Frontend Vite (cliente de la API REST)
   frontend:
     build:
       context: ./frontend
@@ -35,7 +35,7 @@ services:
     ports:
       - "5173:5173"
     environment:
-      # URL del backend para futuras peticiones del frontend
+      # URL del backend usada por el cliente de la API
       VITE_API_URL: "http://localhost:8000"
     depends_on:
       - backend

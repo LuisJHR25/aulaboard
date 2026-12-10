@@ -1,15 +1,53 @@
 <!doctype html>
-<!-- Plantilla inicial de Vite; la interfaz de AulaBoard se sirve desde Django. -->
-<html lang="en">
+<!-- Frontend Vite de AulaBoard: consume la API REST del backend. -->
+<html lang="es">
   <head>
     <meta charset="UTF-8" />
     <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>frontend</title>
+    <meta
+      name="description"
+      content="Anuncios académicos de la carrera de Ingeniería en Informática."
+    />
+    <title>AulaBoard · Frontend</title>
+    <!-- Aplica el tema guardado antes de pintar para evitar parpadeos. -->
+    <script>
+      (() => {
+        const root = document.documentElement;
+        try {
+          const mode = localStorage.getItem('aulaboard-tema');
+          if (mode === 'dark' || mode === 'light') root.dataset.mode = mode;
+        } catch (error) {}
+      })();
+    </script>
   </head>
   <body>
-    <!-- Punto de montaje y script que construyen la pantalla de ejemplo. -->
-    <div id="app"></div>
+    <!-- Barra superior con la marca y la navegación que arma main.js. -->
+    <header class="barra">
+      <div class="contenedor barra-contenido">
+        <a class="marca" href="/">AulaBoard</a>
+        <nav
+          class="navegacion"
+          id="navegacion"
+          aria-label="Navegación principal"
+        ></nav>
+      </div>
+    </header>
+
+    <main class="contenedor">
+      <!-- Mensajes de éxito o error de las acciones del usuario. -->
+      <div id="mensajes" class="mensajes" aria-live="polite"></div>
+      <!-- Punto de montaje de las vistas de la aplicación. -->
+      <div id="app"></div>
+    </main>
+
+    <footer class="pie">
+      <div class="contenedor">
+        <span>AulaBoard</span>
+        <span>Anuncios académicos de Ingeniería en Informática</span>
+      </div>
+    </footer>
+
     <script type="module" src="/src/main.js"></script>
   </body>
 </html>
